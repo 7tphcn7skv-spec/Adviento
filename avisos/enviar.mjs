@@ -32,6 +32,8 @@ if (prueba) {
   if (ahora.mes === 11) {             // 30 de noviembre por la noche → día 1 a las 00:00
     while (madrid().mes === 11) await esperar(15000);
     dia = 1;
+  } else if (ahora.mes === 12 && ahora.dia === 1 && process.env.GITHUB_EVENT_SCHEDULE === "35 22 30 11 *") {
+    dia = 1;                          // GitHub arrancó la tarea de medianoche con retraso: se avisa ya
   } else if (ahora.mes === 12 && ahora.dia >= 2 && ahora.dia <= 24) {
     dia = ahora.dia;
     while (madrid().min < 8 * 60 + 30) await esperar(15000);
