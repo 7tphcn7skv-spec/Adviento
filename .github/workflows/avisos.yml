@@ -30,4 +30,4 @@ jobs:
         env:
           CLAVE_AVISOS: ${{ secrets.CLAVE_AVISOS }}
           PRUEBA: ${{ github.event_name == 'workflow_dispatch' && inputs.prueba || '' }}
-          GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
+          HORARIO: ${{ github.event.schedule }}
