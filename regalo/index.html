@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La última ventana</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#172e28">
+<link rel="icon" type="image/png" href="../iconos/icono-192.png">
+<link rel="apple-touch-icon" href="../iconos/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&display=swap">
+<style>
+/* El cuestionario de la última ventana: noche nevada, 12 candados, dos elfos que animan (y se ríen). */
+:root{
+  color-scheme:dark;
+  --rojo:#b8322a; --rojo-claro:#d94a3f; --tejado:#f1c3be; --crema:#f7edd3; --crema-hondo:#e6d6ae;
+  --verde:#4f5d2f; --verde-claro:#7d8f4e; --verde-noche:#172e28; --verde-medio:#24443b; --oro:#d9a441; --luz:#ffe6a1; --tinta:#3b2a22; --nieve:#fffdf8;
+  --f-titulo:"Fraunces", Georgia, serif; --f-mano:"Caveat", "Segoe Print", cursive; --f-texto:"DM Sans", system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--verde-noche);color:var(--crema);font-family:var(--f-texto);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+body{background:radial-gradient(ellipse at 50% 0%,#2c5046,var(--verde-noche) 70%) fixed;overscroll-behavior-y:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+canvas.capa{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#nieve{z-index:0} #confeti{z-index:50}
+
+.app{position:relative;z-index:1;max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;
+  padding-top:calc(22px + env(safe-area-inset-top,0px));padding-bottom:calc(140px + env(safe-area-inset-bottom,0px));
+  padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.para{font-family:var(--f-mano);font-size:28px;color:var(--tejado);line-height:1;transform:rotate(-3deg);display:inline-block}
+h1{font-family:var(--f-titulo);font-weight:700;font-size:32px;line-height:1.05;margin:6px 0 0;color:var(--luz);text-wrap:balance}
+.centro{text-align:center}
+.pant{display:flex;flex-direction:column;gap:16px;animation:entra .45s ease both}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+
+/* candado inicial */
+.campo{display:grid;gap:10px;margin-top:6px}
+.campo input{font:inherit;font-size:17px;text-align:center;padding:14px;border-radius:14px;border:2px solid rgba(247,237,211,.3);background:rgba(247,237,211,.07);color:var(--crema)}
+.campo input:focus{outline:none;border-color:var(--oro)}
+.boton{border:0;border-radius:14px;padding:15px 18px;background:var(--oro);color:var(--verde-noche);font-weight:700;font-size:17px}
+.boton:disabled{opacity:.55}
+.boton.sec{background:none;border:2px solid rgba(247,237,211,.45);color:var(--crema)}
+.error{min-height:1.3em;color:var(--tejado);text-align:center;margin:0}
+.mal{animation:niega .4s}
+@keyframes niega{20%{transform:translateX(-7px)}50%{transform:translateX(7px)}80%{transform:translateX(-4px)}}
+
+/* intro */
+.fotos-intro{display:flex;justify-content:center;margin:6px 0 2px;height:118px}
+.fotos-intro figure{margin:0 -14px;width:96px;background:var(--nieve);padding:5px 5px 18px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.fotos-intro img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.carta{background:var(--crema);color:var(--tinta);border-radius:18px;padding:18px 18px 16px;font-family:var(--f-mano);font-size:22px;line-height:1.15;transform:rotate(-.6deg)}
+.carta p{margin:0 0 8px}
+.reglas{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.reglas li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;background:rgba(247,237,211,.07);border-radius:12px;padding:10px 12px;font-size:15px}
+.reglas li b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--rojo);color:var(--nieve);font-family:var(--f-titulo);font-size:15px}
+
+/* barra de candados */
+.candados{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-bottom:4px}
+.cand{height:30px;display:grid;place-items:center;border-radius:8px;background:rgba(247,237,211,.08)}
+.cand svg{width:16px;height:16px}
+.cand.hecho{background:var(--verde-claro)}
+.cand.actual{background:rgba(217,164,65,.28);box-shadow:inset 0 0 0 2px var(--oro)}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--oro)}
+.nivel{color:var(--tejado)}
+
+/* pregunta */
+.tarjeta{background:var(--crema);color:var(--tinta);border-radius:20px;padding:20px 18px 18px;box-shadow:0 18px 40px rgba(0,0,0,.35);position:relative}
+.tarjeta .num{font-family:var(--f-mano);font-size:24px;color:var(--rojo);line-height:1}
+.tarjeta h2{font-family:var(--f-titulo);font-weight:700;font-size:22px;line-height:1.2;margin:4px 0 0;text-wrap:balance}
+.tarjeta .nota{margin:8px 0 0;font-family:var(--f-mano);font-size:20px;color:var(--verde)}
+.opciones{display:grid;gap:10px;margin-top:16px}
+.op{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--crema-hondo);background:var(--nieve);color:var(--tinta);border-radius:14px;padding:13px 14px;font-size:16px;font-weight:500;transition:transform .12s}
+.op:active{transform:scale(.98)}
+.op .letra{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--crema);font-weight:700;color:var(--verde)}
+.op.bien{border-color:var(--verde-claro);background:#e7eed6}
+.op.bien .letra{background:var(--verde-claro);color:var(--nieve)}
+.op.fallo{border-color:var(--rojo-claro);background:#fbe3df;animation:niega .4s}
+.op.fallo .letra{background:var(--rojo-claro);color:var(--nieve)}
+.op:disabled{cursor:default}
+.marchas{display:grid;gap:8px;margin-top:14px}
+.marchas input{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--crema-hondo);background:var(--nieve);color:var(--tinta)}
+.marchas input:focus{outline:none;border-color:var(--oro)}
+.reglas-p{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px;color:var(--rojo)}
+.tarjeta .boton{margin-top:14px;width:100%}
+.tarjeta .error{color:var(--rojo)}
+.ayuda{font-size:13px;opacity:.7;text-align:center;margin:0}
+
+/* final */
+.puerta{width:160px;height:190px;margin:8px auto 0;position:relative;perspective:600px}
+.puerta .marco{position:absolute;inset:0;border-radius:80px 80px 6px 6px;background:radial-gradient(circle at 50% 60%,var(--luz),var(--oro) 70%);box-shadow:0 0 60px rgba(255,230,161,.6)}
+.puerta .hoja{position:absolute;inset:0;border-radius:80px 80px 6px 6px;background:var(--verde);border:4px solid var(--nieve);transform-origin:left center;transition:transform 1.4s cubic-bezier(.5,0,.2,1);display:grid;place-items:center;font-family:var(--f-titulo);font-weight:700;font-size:40px;color:var(--oro)}
+.puerta .hoja::after{content:"";position:absolute;right:16px;top:58%;width:12px;height:12px;border-radius:50%;background:var(--oro)}
+.puerta.abierta .hoja{transform:rotateY(-105deg)}
+.regalo{display:grid;gap:14px}
+.regalo img{display:block;width:100%;border-radius:6px;box-shadow:0 16px 40px rgba(0,0,0,.45);animation:entra .8s ease both}
+.regalo img:nth-child(2){animation-delay:.25s}
+.resumen{background:rgba(247,237,211,.08);border-radius:14px;padding:12px 14px;font-size:14px}
+.resumen b{color:var(--luz)}
+
+/* elfos */
+.elfos{position:fixed;z-index:20;left:0;right:0;bottom:0;height:calc(118px + env(safe-area-inset-bottom,0px));pointer-events:none;background:linear-gradient(rgba(23,46,40,0),rgba(23,46,40,.92) 45%,var(--verde-noche))}
+.elfo{position:absolute;bottom:calc(6px + env(safe-area-inset-bottom,0px));width:62px;height:90px;pointer-events:auto;border:0;background:none;padding:0}
+.elfo.izq{left:max(10px,env(safe-area-inset-left,0px))}
+.elfo.der{right:max(10px,env(safe-area-inset-right,0px))}
+.elfo.der .cuerpo{transform:scaleX(-1)}
+.elfo svg{display:block;width:100%;height:100%;overflow:visible}
+.cuerpo{display:block;width:100%;height:100%}
+.elfo .b1,.elfo .b2{transform-origin:30px 50px;transition:transform .3s}
+.elfo .b1{animation:saluda 1.4s ease-in-out infinite alternate}
+@keyframes saluda{from{transform:rotate(-130deg)}to{transform:rotate(-160deg)}}
+.elfo.salta .cuerpo{animation:salto .55s ease-out 2}
+@keyframes salto{40%{transform:translateY(-34px) rotate(-8deg)}}
+.elfo.der.salta .cuerpo{animation:saltoDer .55s ease-out 2}
+@keyframes saltoDer{0%,100%{transform:scaleX(-1)}40%{transform:scaleX(-1) translateY(-34px) rotate(-8deg)}}
+.elfo.rie .cuerpo{animation:risa .12s ease-in-out 10 alternate}
+@keyframes risa{to{transform:translateY(-4px) rotate(4deg)}}
+.elfo.der.rie .cuerpo{animation:risaDer .12s ease-in-out 10 alternate}
+@keyframes risaDer{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-4px) rotate(-4deg)}}
+.bocadillo{position:absolute;bottom:94px;width:max-content;max-width:170px;background:var(--nieve);color:var(--tinta);font-family:var(--f-mano);font-size:20px;line-height:1.05;padding:7px 11px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.3);opacity:0;transform:scale(.6) translateY(8px);transition:.2s}
+.izq .bocadillo{left:4px;transform-origin:20% 100%}
+.der .bocadillo{right:4px;transform-origin:80% 100%}
+.elfo.dice .bocadillo{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="nieve" class="capa"></canvas>
+
+<main class="app">
+  <!-- 0 · contraseña de la app -->
+  <section class="pant centro" id="pCandado">
+    <div><div class="para">Para Cristina</div><h1>La última ventana</h1></div>
+    <p>Tu calendario guarda un último regalo, y está cerrado con doce candados.<br>Para empezar, escribe la contraseña de tu calendario.</p>
+    <form class="campo" id="fCandado" autocomplete="off">
+      <input id="clave" type="password" placeholder="Contraseña" aria-label="Contraseña" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button class="boton" id="entrar" type="submit">Entrar</button>
+      <p class="error" id="errClave" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- 1 · presentación -->
+  <section class="pant" id="pIntro" hidden>
+    <div class="centro"><div class="para">Buenos días, Cristina</div><h1>Doce candados<br>entre tú y tu regalo</h1></div>
+    <div class="fotos-intro" id="fotosIntro"></div>
+    <div class="carta">
+      <p>Tu último regalo está detrás de la puerta. Para abrirla tienes que responder doce preguntas, de fáciles a muy difíciles: unas sobre Extremadura y Cáceres, y otras sobre nosotros.</p>
+    </div>
+    <ul class="reglas">
+      <li><b>1</b><span>Cada respuesta correcta abre un candado. Si fallas, los elfos se reirán un poco, pero puedes volver a intentarlo.</span></li>
+      <li><b>2</b><span>Vas a necesitar la ayuda de tus padres. Avísales antes de empezar.</span></li>
+      <li><b>3</b><span>Nada de buscar en internet. Los elfos lo saben todo.</span></li>
+    </ul>
+    <button class="boton" id="empezar" type="button">Empezar</button>
+  </section>
+
+  <!-- 2 · preguntas -->
+  <section class="pant" id="pTest" hidden>
+    <div class="meta"><span id="metaNum"></span><span class="nivel" id="metaNivel"></span></div>
+    <div class="candados" id="candados" aria-hidden="true"></div>
+    <article class="tarjeta" id="tarjeta"></article>
+    <p class="ayuda">Tus respuestas se guardan en este móvil: si cierras, sigues donde lo dejaste.</p>
+  </section>
+
+  <!-- 3 · final -->
+  <section class="pant centro" id="pFinal" hidden>
+    <div><div class="para">¡Doce de doce!</div><h1>Todos los candados abiertos</h1></div>
+    <div class="puerta" id="puerta"><div class="marco"></div><div class="hoja">24</div></div>
+    <p id="abriendo">Abriendo la puerta…</p>
+    <div class="regalo" id="regalo" hidden></div>
+    <div class="resumen" id="resumen" hidden></div>
+    <button class="boton" id="verPdf" type="button" hidden>Abrir el regalo en PDF</button>
+    <button class="boton sec" id="otraVez" type="button" hidden>Volver a hacer el cuestionario</button>
+  </section>
+</main>
+
+<div class="elfos" id="elfos" hidden>
+  <button class="elfo izq" id="elfa" aria-label="Elfa"><span class="cuerpo"></span><span class="bocadillo"></span></button>
+  <button class="elfo der" id="elfo" aria-label="Elfo"><span class="cuerpo"></span><span class="bocadillo"></span></button>
+</div>
+<canvas id="confeti" class="capa"></canvas>
+
+<script>
+const PREGUNTAS = [{"tipo": "test", "texto": "¿Cuál es la capital de Extremadura?", "opciones": ["Cáceres", "Mérida", "Badajoz", "Plasencia"], "nivel": 1, "nota": "", "huella": "85258ca2d48f94a919a5a3077aca4e964e858cfabbde39fd83141c78de0c7119"}, {"tipo": "test", "texto": "¿Qué regalo abriste el 1 de diciembre?", "opciones": ["Turrón Suchard", "Unos calcetines", "Un calendario de adviento de chocolate", "Un ramo de flores"], "nivel": 1, "nota": "", "huella": "6b2ec9d29898db978128223b95f9af293bfe71e20c0e6e045eb029ddec641e16"}, {"tipo": "test", "texto": "¿Cuántos kilómetros, como mínimo, tenías que correr por Cáceres el día 23?", "opciones": ["3", "5", "10", "21"], "nivel": 1, "nota": "", "huella": "7b10aa6a610ab0d9b2999f3e6be46e5cc869c95b99d14d7c4ce4a47e279e4211"}, {"tipo": "test", "texto": "¿Dónde nos conocimos?", "opciones": ["Sevilla", "Tenerife", "Murcia", "Cáceres"], "nivel": 1, "nota": "", "huella": "14a8e79a6e2f426b65f31fa35fa7c58449c16256e69b3a2835a9231da23a092b"}, {"tipo": "test", "texto": "¿Qué valle extremeño se cubre de flores blancas cada primavera con sus cerezos?", "opciones": ["Valle del Ambroz", "Las Hurdes", "Valle del Jerte", "Valle del Alagón"], "nivel": 2, "nota": "", "huella": "5d4e702b6262de8fa3de73cf98d4483322147bec291842ec247805c8a50d1300"}, {"tipo": "test", "texto": "¿En qué ciudad fue el desayuno de churros del día 9?", "opciones": ["Murcia", "Cáceres", "Sevilla", "Tenerife"], "nivel": 2, "nota": "", "huella": "2355fa72b9b0c0dc24db3492c0c0007a2e0ed174f4f62c37568ff62c3cb0a7c5"}, {"tipo": "test", "texto": "¿Qué serie famosa rodó escenas en la parte antigua de Cáceres?", "opciones": ["La casa de papel", "Juego de Tronos", "Élite", "The Crown"], "nivel": 2, "nota": "", "huella": "169f58d4418fc522226e09601b1fcec44023db78fa646fabf7ee33b843e2ee61"}, {"tipo": "marchas", "texto": "Nombra 4 marchas de la Virgen de los Reyes.", "nivel": 2, "reglas": ["No vale «Esperanza de María».", "No vale buscar en internet: puedes pedir ayuda a tus padres."], "prohibida": "esperanza de maria"}, {"tipo": "test", "texto": "¿En qué año se declaró Patrimonio de la Humanidad la Ciudad Monumental de Cáceres?", "opciones": ["1975", "1986", "1999", "2004"], "nivel": 3, "nota": "", "huella": "7762b2c63331ad6eb38909316a6325d0a098102130eaa7fa707364a431eec4f3"}, {"tipo": "test", "texto": "¿Qué día empezamos a salir?", "opciones": ["8 de febrero", "18 de diciembre", "17 de octubre", "7 de febrero"], "nivel": 3, "nota": "El día que contamos nosotros.", "huella": "5fdc3cb382ac14130d156a2992fcc8a99b86b7c976195cb01624e5b871b75ae1"}, {"tipo": "test", "texto": "¿Qué emperador pasó sus últimos días en el Monasterio de Yuste, en Extremadura?", "opciones": ["Felipe II", "Carlos V", "Isabel la Católica", "Alfonso X"], "nivel": 3, "nota": "", "huella": "311645822fa93f884cd16b95a4355dba11145e0cff81f046fb3e0a0538005d97"}, {"tipo": "test", "texto": "Última pregunta: ¿de qué comarca cacereña es el famoso pimentón con denominación de origen?", "opciones": ["Valle del Jerte", "Las Hurdes", "La Vera", "Tierra de Barros"], "nivel": 3, "nota": "Piénsalo bien: esta es la llave de tu regalo.", "huella": "2db6d6470226bdf6a798eb19d3f3f5832cfa93eec4abdb3e7d9a49400e8a780f"}];
+const $ = id => document.getElementById(id);
+const calmado = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/\s+/).filter(Boolean).join(" ");
+const leer = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const vibrar = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+const azar = l => l[Math.floor(Math.random() * l.length)];
+const hex = buf => Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, "0")).join("");
+
+async function descifrar(url, clave, iter) {
+  const buf = new Uint8Array(await (await fetch(url, {cache: "no-store"})).arrayBuffer());
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave), "PBKDF2", false, ["deriveKey"]);
+  const k = await crypto.subtle.deriveKey({name: "PBKDF2", salt: buf.slice(0, 16), iterations: iter, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: "AES-GCM", iv: buf.slice(16, 28)}, k, buf.slice(28))));
+}
+const huella = async (i, t) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("adv-quiz:" + i + ":" + norm(t))));
+
+/* ---------- Elfos ---------- */
+const elfoSVG = cara => `<svg viewBox="0 0 60 86" aria-hidden="true">
+<g class="b2"><rect x="27" y="48" width="6" height="15" rx="3" fill="#4f5d2f"/><circle cx="30" cy="64" r="3.5" fill="#d9a58c"/></g>
+<rect x="26.5" y="60" width="7" height="18" rx="3" fill="#fffdf8"/><rect x="26.5" y="65" width="7" height="3" fill="#d94a3f"/><rect x="26.5" y="71" width="7" height="3" fill="#d94a3f"/><path d="M25 77h10q6 0 7-5q2 6-3 9H25z" fill="#3b4a22"/>
+<path d="M21 46h18l5 20H16z" fill="#6d7f3f"/><rect x="17.5" y="58" width="25" height="4" fill="#3b2a22"/><rect x="27" y="57" width="6" height="6" rx="1" fill="none" stroke="#d9a441" stroke-width="1.5"/>
+<path d="M7 27l-10-9 11-2zM53 27l10-9-11-2z" fill="#e3b29a"/>
+<image href="${cara}" x="3.7" y="-10" width="52.6" height="60"/>
+<path d="M20 47l4 5 3-4 3 4 3-4 3 4 4-5z" fill="#b8322a"/>
+<g transform="translate(30 4) scale(1.35) translate(-30 -19)"><path d="M11 19Q22-8 50 3Q41 6 49 19z" fill="#b8322a"/><rect x="9" y="15" width="42" height="7" rx="3.5" fill="#fffdf8"/><circle cx="51" cy="3" r="4.5" fill="#fffdf8"/></g>
+<g class="b1"><rect x="27" y="48" width="6" height="15" rx="3" fill="#7d8f4e"/><circle cx="30" cy="64" r="3.5" fill="#e9b9a0"/></g>
+</svg>`;
+const voces = {};
+function decir(id, txt, ms = 2200) {
+  const e = $(id); e.querySelector(".bocadillo").textContent = txt; e.classList.add("dice");
+  clearTimeout(voces[id]); voces[id] = setTimeout(() => e.classList.remove("dice"), ms);
+}
+function anima(clase) {
+  ["elfa", "elfo"].forEach(id => { const e = $(id); e.classList.remove("salta", "rie"); void e.offsetWidth; e.classList.add(clase); setTimeout(() => e.classList.remove(clase), 1400); });
+}
+const ANIMO = ["¡Bien!", "¡Toma ya!", "¡Lo sabía!", "¡Un candado menos!", "¡Crack!", "¡Eso es!"];
+const BURLA = ["¡Ja, ja, ja!", "¡Casi!", "Uy, uy, uy…", "¡Frío, frío!", "¡Que no, que no!", "Otra vez, venga"];
+$("elfa").addEventListener("click", () => { decir("elfa", azar(["¡Tú puedes!", "Pregunta a tus padres", "No mires internet, ¿eh?"])); vibrar(10); });
+$("elfo").addEventListener("click", () => { decir("elfo", azar(["¡Miau!", "Yo me la sé…", "Pista: no te la doy"])); vibrar(10); });
+
+/* ---------- Estado ---------- */
+let estado = leer("q24", {paso: 0, respuestas: [], marchas: null});
+let ACTUAL = 0;
+
+/* ---------- 0 · contraseña ---------- */
+async function abrirDatos(clave, recordar) {
+  const d = await descifrar("datos.bin", norm(clave), 250000);
+  if (recordar) guardar("q24_clave", clave);
+  $("elfa").querySelector(".cuerpo").innerHTML = elfoSVG(d.elfa);
+  $("elfo").querySelector(".cuerpo").innerHTML = elfoSVG(d.elfo);
+  $("fotosIntro").innerHTML = d.fotos.slice(0, 3).map((u, i) => `<figure style="transform:rotate(${[-8, 2, 9][i]}deg)"><img src="${u}" alt=""></figure>`).join("");
+  $("elfos").hidden = false;
+  mostrar(estado.paso >= PREGUNTAS.length ? "final" : estado.paso > 0 ? "test" : "intro");
+}
+$("fCandado").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const btn = $("entrar"); btn.disabled = true; btn.textContent = "Abriendo…"; $("errClave").textContent = "";
+  try { await abrirDatos($("clave").value, true); }
+  catch (e) { $("errClave").textContent = "Esa no es la contraseña de tu calendario."; $("fCandado").classList.remove("mal"); void $("fCandado").offsetWidth; $("fCandado").classList.add("mal"); vibrar([30, 40, 30]); }
+  btn.disabled = false; btn.textContent = "Entrar";
+});
+
+function mostrar(p) {
+  ["pCandado", "pIntro", "pTest", "pFinal"].forEach(id => $(id).hidden = true);
+  if (p === "intro") { $("pIntro").hidden = false; setTimeout(() => decir("elfa", "¡Hola, Cristina!"), 400); setTimeout(() => decir("elfo", "¿Preparada?"), 1300); }
+  if (p === "test") { $("pTest").hidden = false; pintarPregunta(); }
+  if (p === "final") { $("pFinal").hidden = false; abrirPremio(); }
+  scrollTo(0, 0);
+}
+$("empezar").addEventListener("click", () => { estado.paso = 0; guardar("q24", estado); mostrar("test"); decir("elfo", "¡Allá vamos!"); });
+
+/* ---------- 2 · preguntas ---------- */
+const CANDADO = (abierto) => `<svg viewBox="0 0 16 16"><rect x="2.5" y="7" width="11" height="8" rx="1.6" fill="${abierto ? "#fffdf8" : "#d9a441"}"/><path d="${abierto ? "M5 7V5a3 3 0 0 1 6 0" : "M5 7V5a3 3 0 0 1 6 0v2"}" fill="none" stroke="${abierto ? "#fffdf8" : "#d9a441"}" stroke-width="1.8" ${abierto ? 'transform="translate(3 -1.5) rotate(18 11 5)"' : ""}/></svg>`;
+const NIVELES = {1: "Calentamiento", 2: "Ya no tan fácil", 3: "Para expertas"};
+function pintarPregunta() {
+  ACTUAL = estado.paso;
+  const p = PREGUNTAS[ACTUAL];
+  $("metaNum").textContent = "Candado " + (ACTUAL + 1) + " de " + PREGUNTAS.length;
+  $("metaNivel").textContent = NIVELES[p.nivel];
+  $("candados").innerHTML = PREGUNTAS.map((_, i) => `<div class="cand ${i < ACTUAL ? "hecho" : i === ACTUAL ? "actual" : ""}">${CANDADO(i < ACTUAL)}</div>`).join("");
+  const t = $("tarjeta"); t.style.animation = "none"; void t.offsetWidth; t.style.animation = "entra .4s ease both";
+  if (p.tipo === "marchas") {
+    t.innerHTML = `<div class="num">Pregunta ${ACTUAL + 1}</div><h2>${p.texto}</h2>
+      <ul class="reglas-p">${p.reglas.map(r => `<li>${r}</li>`).join("")}</ul>
+      <form class="marchas" id="fMarchas" autocomplete="off">${[1, 2, 3, 4].map(n => `<input id="m${n}" placeholder="Marcha ${n}" aria-label="Marcha ${n}" autocapitalize="sentences">`).join("")}
+      <button class="boton" type="submit">Comprobar</button><p class="error" id="errMarchas" role="alert"></p></form>`;
+    $("fMarchas").addEventListener("submit", comprobarMarchas);
+    return;
+  }
+  t.innerHTML = `<div class="num">Pregunta ${ACTUAL + 1}</div><h2>${p.texto}</h2>${p.nota ? `<p class="nota">${p.nota}</p>` : ""}
+    <div class="opciones">${p.opciones.map((o, i) => `<button class="op" type="button" data-i="${i}"><span class="letra">${"ABCD"[i]}</span><span>${o}</span></button>`).join("")}</div>`;
+  t.querySelectorAll(".op").forEach(b => b.addEventListener("click", () => elegir(b)));
+}
+async function elegir(b) {
+  const p = PREGUNTAS[ACTUAL], txt = p.opciones[+b.dataset.i];
+  if (await huella(ACTUAL, txt) === p.huella) {
+    $("tarjeta").querySelectorAll(".op").forEach(x => x.disabled = true);
+    b.classList.add("bien"); acierto(txt);
+  } else {
+    b.classList.remove("fallo"); void b.offsetWidth; b.classList.add("fallo"); b.disabled = true;
+    vibrar([30, 40, 30]); anima("rie"); decir("elfo", azar(BURLA)); setTimeout(() => decir("elfa", azar(BURLA)), 350);
+  }
+}
+function comprobarMarchas(ev) {
+  ev.preventDefault();
+  const p = PREGUNTAS[ACTUAL], vals = [1, 2, 3, 4].map(n => $("m" + n).value.trim());
+  const err = t => { $("errMarchas").textContent = t; vibrar([30, 40, 30]); anima("rie"); decir("elfo", azar(BURLA)); };
+  if (vals.some(v => v.length < 3)) return err("Faltan marchas: tienen que ser cuatro.");
+  if (vals.some(v => norm(v).includes(p.prohibida))) return err("«Esperanza de María» no vale. ¡Era la condición!");
+  if (new Set(vals.map(norm)).size < 4) return err("Has repetido alguna. Tienen que ser cuatro distintas.");
+  $("errMarchas").textContent = ""; estado.marchas = vals; acierto(null);
+}
+function acierto(txt) {
+  estado.respuestas[ACTUAL] = txt; estado.paso = ACTUAL + 1; guardar("q24", estado);
+  vibrar([15, 30, 15]); anima("salta"); decir("elfa", azar(ANIMO)); setTimeout(() => decir("elfo", azar(ANIMO)), 300);
+  const r = $("tarjeta").getBoundingClientRect(); estallar(r.left + r.width / 2, r.top + 80, 70);
+  setTimeout(() => estado.paso >= PREGUNTAS.length ? mostrar("final") : pintarPregunta(), 1300);
+}
+
+/* ---------- 3 · el regalo ---------- */
+let pdfUrl = null;
+async function abrirPremio() {
+  $("abriendo").hidden = false; $("regalo").hidden = true;
+  decir("elfa", "¡Lo has conseguido!", 4000); setTimeout(() => decir("elfo", "¡Feliz Navidad!", 4000), 600);
+  try {
+    const llave = PREGUNTAS.map((p, i) => p.tipo === "test" ? norm(estado.respuestas[i] || "") : null).filter(x => x !== null).join("|");
+    const premio = await descifrar("premio.bin", llave, 150000);
+    $("puerta").classList.add("abierta"); anima("salta");
+    for (let i = 0; i < 4; i++) setTimeout(() => estallar(innerWidth * (.2 + .2 * i), innerHeight * .35, 90, i % 2 === 1), 500 + i * 350);
+    setTimeout(() => {
+      $("abriendo").hidden = true;
+      $("regalo").innerHTML = premio.paginas.map((u, i) => `<img src="${u}" alt="Tu regalo, página ${i + 1}">`).join("");
+      $("regalo").hidden = false;
+      const bytes = Uint8Array.from(atob(premio.pdf), c => c.charCodeAt(0));
+      pdfUrl = URL.createObjectURL(new Blob([bytes], {type: "application/pdf"}));
+      $("verPdf").hidden = false; $("otraVez").hidden = false;
+      if (estado.marchas) { $("resumen").innerHTML = "<b>Tus cuatro marchas:</b> " + estado.marchas.map(m => m.replace(/[<>&]/g, "")).join(", ") + ". Enséñaselas a Pablo para que les dé el visto bueno."; $("resumen").hidden = false; }
+    }, 1500);
+  } catch (e) {
+    $("abriendo").textContent = "Algo no cuadra con las respuestas guardadas. Vuelve a hacer el cuestionario.";
+    $("otraVez").hidden = false;
+  }
+}
+$("verPdf").addEventListener("click", () => { if (pdfUrl) { const a = document.createElement("a"); a.href = pdfUrl; a.target = "_blank"; a.rel = "noopener"; a.download = "Tu-regalo-de-Nochebuena.pdf"; document.body.appendChild(a); a.click(); a.remove(); } });
+$("otraVez").addEventListener("click", () => { estado = {paso: 0, respuestas: [], marchas: null}; guardar("q24", estado); $("puerta").classList.remove("abierta"); $("abriendo").textContent = "Abriendo la puerta…"; mostrar("intro"); });
+
+/* ---------- Confeti y nieve ---------- */
+const cf = $("confeti"), cx = cf.getContext("2d"); let piezas = [], cfOn = false;
+const nv = $("nieve"), nx = nv.getContext("2d");
+function medir(c) { const r = devicePixelRatio || 1; c.width = innerWidth * r; c.height = innerHeight * r; c.getContext("2d").setTransform(r, 0, 0, r, 0, 0); }
+function estallar(x, y, n = 80, cor = false) {
+  if (calmado) return;
+  const col = cor ? ["#d94a3f", "#f1c3be", "#fffdf8"] : ["#d9a441", "#ffe6a1", "#b8322a", "#fffdf8", "#8fa55a"];
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 3 + Math.random() * 9; piezas.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, r: 3 + Math.random() * 4, c: col[i % col.length], t: cor ? 3 : i % 3, rot: Math.random() * 6, vr: (Math.random() - .5) * .3, vida: 110 + Math.random() * 50}); }
+  if (!cfOn) { cfOn = true; requestAnimationFrame(ciclo); }
+}
+function ciclo() {
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  piezas = piezas.filter(p => p.vida > 0 && p.y < innerHeight + 20);
+  for (const p of piezas) {
+    p.vx *= .985; p.vy = p.vy * .985 + .22; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.vida--;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.globalAlpha = Math.min(1, p.vida / 30); cx.fillStyle = p.c; cx.beginPath();
+    if (p.t === 3) { const r = p.r * 1.6; cx.moveTo(0, r); cx.bezierCurveTo(-r * 1.7, -r * .2, -r * .7, -r * 1.4, 0, -r * .4); cx.bezierCurveTo(r * .7, -r * 1.4, r * 1.7, -r * .2, 0, r); }
+    else if (p.t === 0) { for (let i = 0; i < 10; i++) { const q = i % 2 ? p.r * .7 : p.r * 1.5, a = i * Math.PI / 5; cx.lineTo(Math.sin(a) * q, -Math.cos(a) * q); } }
+    else if (p.t === 1) cx.rect(-p.r, -p.r / 2, p.r * 2, p.r); else cx.arc(0, 0, p.r * .7, 0, 7);
+    cx.fill(); cx.restore();
+  }
+  if (piezas.length) requestAnimationFrame(ciclo); else { cfOn = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+const copos = Array.from({length: 60}, () => ({x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.4, v: .0005 + Math.random() * .0012, f: Math.random() * 6}));
+function nieve(t) {
+  nx.clearRect(0, 0, innerWidth, innerHeight); nx.fillStyle = "rgba(255,253,248,.85)";
+  for (const c of copos) { c.y += c.v; if (c.y > 1.02) { c.y = -.02; c.x = Math.random(); } nx.beginPath(); nx.arc((c.x + Math.sin(t / 1800 + c.f) * .012) * innerWidth, c.y * innerHeight, c.r, 0, 7); nx.fill(); }
+  if (!calmado) requestAnimationFrame(nieve);
+}
+function remedir() { medir(nv); medir(cf); if (calmado) nieve(0); }
+addEventListener("resize", remedir); remedir(); if (!calmado) requestAnimationFrame(nieve);
+
+/* ---------- Arranque: si ya se puso la contraseña, entra directo ---------- */
+(async () => { const c = leer("q24_clave", null); if (c) try { await abrirDatos(c, false); } catch (e) {} })();
+</script>
+</body>
+</html>
