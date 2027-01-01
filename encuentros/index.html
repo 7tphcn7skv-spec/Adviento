@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entre Mares</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f3f2f2">
+<link rel="icon" type="image/png" href="../iconos/icono-192.png">
+<link rel="apple-touch-icon" href="../iconos/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Lora:wght@400;600&display=swap">
+<style>
+/* Entre Mares: cuenta atrás, calendario e historia de los encuentros. Papel claro, tinta y un solo acento ocre. */
+:root{
+  color-scheme:light;
+  --fondo:#f3f2f2; --superficie:#eae9e9; --tinta:#201f1d; --acento:#b68235; --linea:color-mix(in srgb,#201f1d 16%,transparent);
+  --gris-100:#f8f4f4; --gris-200:#eae7e7; --gris-300:#d7d3d3; --gris-400:#bab6b6; --gris-600:#7d7979; --gris-700:#605d5d; --gris-800:#444141; --gris-900:#2d2b2b;
+  --acento-100:#fff3e4; --acento-300:#facb8d; --acento-700:#7d5411; --acento-800:#5a3b0a;
+  --f-titulo:"Cormorant Garamond", system-ui, sans-serif; --f-texto:"Lora", system-ui, sans-serif;
+  --e1:4.6px; --e2:9.2px; --e3:13.8px; --e4:18.4px; --e6:27.6px; --e8:36.8px;
+  --r:4px; --r-g:7px;
+  --sombra-s:0 1px 2px color-mix(in srgb,#2d2b2b 14%,transparent); --sombra-m:0 3px 10px color-mix(in srgb,#2d2b2b 16%,transparent); --sombra-g:0 12px 32px color-mix(in srgb,#2d2b2b 22%,transparent);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--fondo);color:var(--tinta);font-family:var(--f-texto);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--acento) 30%,transparent)}
+h1,h2{font-family:var(--f-titulo);font-weight:400;line-height:1.12;letter-spacing:-.015em;margin:0}
+h1{font-size:clamp(26px,5vw,36px)}
+h2{font-size:20px;margin-bottom:var(--e4)}
+p{margin:0}
+hr{height:1px;border:0;margin:var(--e8) 0 var(--e6);background:var(--linea)}
+.num{font-feature-settings:"tnum"}
+@keyframes sube{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* botones */
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:var(--f-titulo);font-weight:600;font-size:14px;line-height:1.2;color:var(--tinta);background:transparent;border:1px solid var(--linea);padding:var(--e2) calc(var(--e3)*1.2);border-radius:var(--r)}
+.boton:hover{background:color-mix(in srgb,var(--tinta) 7%,transparent)}
+.boton:active{background:color-mix(in srgb,var(--tinta) 14%,transparent)}
+.boton:disabled{opacity:.45;cursor:not-allowed}
+.boton.pral{color:var(--acento);border-color:var(--acento)}
+.boton.pral:hover{background:color-mix(in srgb,var(--acento) 12%,transparent)}
+.boton.pral:active{background:color-mix(in srgb,var(--acento) 22%,transparent)}
+.boton.texto{color:var(--acento);border-color:transparent;padding-inline:var(--e1)}
+.boton.texto:hover{background:color-mix(in srgb,var(--acento) 10%,transparent)}
+.boton.icono{width:36px;height:36px;padding:0}
+.boton.peq{font-size:13px}
+.fila{display:flex;flex-wrap:wrap;gap:var(--e2);align-items:center}
+.seg{display:inline-flex;gap:2px;overflow:hidden;border:1px solid var(--linea);border-radius:var(--r)}
+.seg button{display:inline-flex;align-items:center;padding:7px 12px;font-family:var(--f-texto);font-size:13px;cursor:pointer;background:transparent;border:0;color:var(--tinta)}
+.seg button:hover{background:color-mix(in srgb,var(--tinta) 7%,transparent)}
+.seg button:focus-visible{outline-offset:-2px}
+.seg button[aria-pressed=true],.seg button[aria-current=page]{color:var(--acento);background:transparent;box-shadow:inset 0 0 0 1px var(--acento)}
+
+/* cabecera */
+.barra{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:var(--e2) var(--e4);background:var(--fondo);border-bottom:1px solid var(--linea);
+  padding:calc(var(--e3) + env(safe-area-inset-top,0px)) max(var(--e4),env(safe-area-inset-right,0px)) var(--e3) max(var(--e4),env(safe-area-inset-left,0px))}
+.marca{font-family:var(--f-titulo);font-weight:600;font-size:18px;margin-right:auto}
+main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:var(--e6) var(--e4) calc(var(--e8) + env(safe-area-inset-bottom,0px))}
+
+/* inicio */
+.portada{display:flex;flex-wrap:wrap;gap:var(--e8);align-items:flex-start}
+.espera{flex:1 1 340px;min-width:280px}
+.sobre{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--acento)}
+.cuenta{display:flex;align-items:flex-end;gap:14px;margin-top:var(--e2)}
+.cuenta b{font-family:var(--f-titulo);font-weight:400;font-size:clamp(72px,17vw,132px);line-height:.82;letter-spacing:-.02em;animation:sube .5s ease both}
+.cuenta span{font-family:var(--f-titulo);font-size:clamp(20px,4vw,28px);line-height:1.1;padding-bottom:10px;color:var(--gris-700)}
+.espera h1{font-size:clamp(24px,4.6vw,34px);line-height:1.15;margin:var(--e4) 0 var(--e2)}
+.espera .sub{font-size:14px;line-height:1.7;color:var(--gris-700);max-width:44ch;text-wrap:pretty}
+.avance{margin-top:var(--e6)}
+.avance div:first-child{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--gris-600);margin-bottom:7px}
+.pista{height:3px;background:var(--gris-300);border-radius:2px;overflow:hidden}
+.pista i{display:block;height:100%;width:0;background:var(--acento);transition:width .7s ease}
+.espera .fila{margin-top:var(--e6)}
+.resumen{flex:0 1 300px;min-width:250px;display:flex;flex-direction:column;gap:var(--e4)}
+.anillo{display:flex;justify-content:center;position:relative}
+.anillo svg{width:150px;height:150px}
+.anillo circle{fill:none;stroke:var(--gris-300)}
+.anillo circle+circle{stroke:var(--acento);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:339.29;stroke-dashoffset:339.29;transition:stroke-dashoffset .7s ease}
+.anillo div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.anillo b{font-family:var(--f-titulo);font-weight:400;font-size:30px}
+.anillo span{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris-600)}
+.datos{margin:0}
+.datos div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:var(--e3) 0;border-top:1px solid var(--linea)}
+.datos dt{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--gris-600)}
+.datos dd{margin:0;font-family:var(--f-titulo);font-size:19px}
+.fechas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--e3)}
+.fechas div{border-top:1px solid var(--linea);padding-top:var(--e3);display:flex;flex-direction:column;gap:3px}
+.fechas span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gris-600)}
+.fechas b{font-family:var(--f-titulo);font-weight:400;font-size:20px}
+.fechas i{font-style:normal;font-size:12.5px;color:var(--acento-700)}
+.cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e3);margin-bottom:var(--e4)}
+.cab.base{align-items:baseline}
+.cab h2{margin:0}
+.galeria{display:flex;flex-direction:column;align-items:center;gap:var(--e3)}
+.lamina{width:100%;max-width:520px;filter:sepia(.22) saturate(.82) contrast(1.05);border:6px solid var(--superficie);outline:1px solid var(--linea)}
+.lamina>div{position:relative;aspect-ratio:3/2}
+.pase{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
+.pase.ve{opacity:1}
+.puntos{display:flex;gap:8px;align-items:center}
+.puntos button{position:relative;width:7px;height:7px;padding:0;border-radius:50%;cursor:pointer;background:transparent;border:1px solid var(--gris-400);transition:background .2s,border-color .2s}
+.puntos button::after{content:"";position:absolute;inset:-10px -5px}
+.puntos button:hover{border-color:var(--acento)}
+.puntos button[aria-pressed=true]{background:var(--acento);border-color:var(--acento)}
+.nota{font-size:11.5px;color:var(--gris-600)}
+.proximos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--e3)}
+.tarjeta{display:flex;flex-direction:column;gap:var(--e2);padding:var(--e3);border-radius:var(--r);background:transparent;border:1px solid var(--linea);color:inherit;font-family:inherit;line-height:1.55;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.tarjeta:hover{border-color:var(--acento);box-shadow:var(--sombra-s)}
+.tarjeta .sobre{letter-spacing:.1em}
+.tarjeta b{font-family:var(--f-titulo);font-weight:600;font-size:17px;line-height:1.2}
+.tarjeta .cuando{font-size:13px;opacity:.8}
+.tarjeta .quien{display:flex;gap:6px;font-size:11px;color:color-mix(in srgb,var(--tinta) 50%,transparent)}
+
+/* marco de foto */
+.foto{position:relative;width:100%;height:100%;overflow:hidden;background:rgba(127,127,127,.08);font:13px/1.3 system-ui,-apple-system,sans-serif}
+.foto.redonda{border-radius:6px}
+.foto img{display:block;width:100%;height:100%;object-fit:cover}
+.foto .vacia{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;font:inherit;color:inherit;text-align:center;background:none;cursor:pointer;border:1.5px dashed color-mix(in srgb,currentColor 35%,transparent);border-radius:inherit}
+.foto .vacia:focus-visible{outline-offset:-3px}
+.foto .vacia svg{flex:none;opacity:.45}
+.foto .vacia b{font-weight:500;letter-spacing:.01em;opacity:.75}
+.foto.encima{background:color-mix(in srgb,var(--acento) 10%,transparent)}
+.foto.encima .vacia{border-color:var(--acento)}
+.foto .mando{position:absolute;top:8px;right:8px;left:8px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;opacity:0;transition:opacity .12s}
+.foto:hover .mando,.foto:focus-within .mando{opacity:1}
+@media (hover:none){.foto .mando{opacity:1}}
+.foto .mando button{border:0;border-radius:6px;padding:5px 10px;cursor:pointer;background:rgba(0,0,0,.65);color:#fff;font:11px/1 system-ui,-apple-system,sans-serif}
+.foto .mando button:hover{background:rgba(0,0,0,.8)}
+
+/* calendario */
+.semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:6px}
+.semana span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gris-600);text-align:center;padding-bottom:6px;border-bottom:1px solid var(--linea)}
+.mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dia{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:4px;min-height:clamp(52px,9vw,80px);padding:7px 8px;cursor:pointer;font-family:var(--f-texto);text-align:left;border-radius:var(--r);background:transparent;border:1px solid var(--linea);color:var(--tinta);transition:background .18s,border-color .18s}
+.dia b{font-family:var(--f-titulo);font-weight:400;font-size:15px}
+.dia span{max-width:100%;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;line-height:1.2;overflow:hidden;color:var(--gris-700)}
+.dia.fuera{opacity:.5;color:var(--gris-400)}
+.dia.vivido{background:var(--gris-200);border-color:var(--gris-400);color:var(--gris-800)}
+.dia.viene{background:var(--acento-100);border-color:var(--acento-300);color:var(--acento-800)}
+.dia.viene.borde{border-color:var(--acento)}
+.dia.viene span{color:var(--acento-700)}
+.dia.hoy{box-shadow:inset 0 0 0 2px var(--acento)}
+.dia.hoy b{color:var(--acento-700)}
+.dia:hover{border-color:var(--acento)}
+.leyenda{display:flex;flex-wrap:wrap;gap:var(--e4);margin-top:var(--e4);font-size:11.5px;color:var(--gris-700)}
+.leyenda span{display:flex;align-items:center;gap:7px}
+.leyenda i{width:14px;height:14px;border-radius:2px}
+.pie{font-size:12px;color:var(--gris-600);margin-top:var(--e3)}
+
+/* historia */
+.parrafo{font-size:14px;line-height:1.7;color:var(--gris-700);max-width:56ch;text-wrap:pretty}
+.tabla{overflow-x:auto}
+table{width:100%;min-width:520px;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--tinta) 60%,transparent)}
+th,td{padding:var(--e2);border-bottom:1px solid var(--linea)}
+tbody tr:hover{background:color-mix(in srgb,var(--tinta) 4%,transparent)}
+.dcha{text-align:right}
+td.flojo{color:var(--gris-700)}
+td:first-child{white-space:nowrap}
+td .boton{font-size:12px}
+
+/* ficha del encuentro */
+dialog{width:min(440px,calc(100% - 32px));max-width:none;max-height:none;margin:auto;padding:0;border:0;background:none;color:inherit;overflow:visible}
+dialog[open]{animation:sube .18s ease both}
+dialog::backdrop{background:color-mix(in srgb,#2d2b2b 50%,transparent)}
+.ficha{display:flex;flex-direction:column;gap:var(--e3);max-height:calc(100dvh - 48px);overflow-y:auto;padding:var(--e4);border-radius:var(--r-g);background:var(--superficie);box-shadow:var(--sombra-g);border:1px solid var(--linea)}
+.ficha h2{font-weight:600;margin:0;outline:none}
+.campo{min-width:0;margin:0;padding:0;border:0}
+.campo>label,.campo>legend{display:block;padding:0;font-size:12px;margin-bottom:5px;color:color-mix(in srgb,var(--tinta) 70%,transparent)}
+.campo .nota{display:block;margin-top:6px}
+.dos{display:flex;flex-wrap:wrap;gap:var(--e3)}
+.dos .campo{flex:1 1 140px}
+.entrada{display:block;width:100%;min-height:36px;padding:6px 10px;font:inherit;font-size:14px;color:var(--tinta);caret-color:var(--acento);background:transparent;border:1px solid var(--linea);border-radius:var(--r)}
+.entrada:hover{border-color:color-mix(in srgb,var(--tinta) 45%,transparent)}
+.entrada:focus-visible{border-color:var(--acento);outline-offset:0}
+textarea.entrada{min-height:90px;resize:vertical}
+.fotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fotos .foto{height:auto;aspect-ratio:1}
+.error{font-size:12.5px;color:var(--acento-800)}
+.acciones{display:flex;justify-content:space-between;gap:var(--e2);margin-top:var(--e2)}
+
+.aviso{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;width:max-content;max-width:calc(100% - 32px);background:var(--gris-900);color:var(--gris-100);font-size:13px;padding:10px 18px;border-radius:var(--r);box-shadow:var(--sombra-m)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="barra">
+  <div class="marca">Entre Mares.</div>
+  <nav class="seg" id="pestanas" aria-label="Secciones">
+    <button type="button" data-ir="inicio">Inicio</button>
+    <button type="button" data-ir="calendario">Calendario</button>
+    <button type="button" data-ir="historia">Historia</button>
+  </nav>
+  <button type="button" class="boton pral peq" data-nuevo>＋ Encuentro</button>
+</header>
+
+<main>
+  <!-- 1 · inicio -->
+  <section id="vInicio">
+    <div class="portada">
+      <div class="espera">
+        <p class="sobre" id="hSobre"></p>
+        <div class="cuenta"><b class="num" id="hNum"></b><span id="hUnidad"></span></div>
+        <h1 id="hTitulo"></h1>
+        <p class="sub" id="hSub"></p>
+        <div class="avance">
+          <div><span id="aIzq"></span><span class="num" id="aDcha"></span></div>
+          <div class="pista"><i id="aBarra"></i></div>
+        </div>
+        <div class="fila">
+          <button type="button" class="boton pral" data-nuevo>Anotar un encuentro</button>
+          <button type="button" class="boton" data-ir="calendario">Ver el calendario</button>
+        </div>
+      </div>
+      <div class="resumen">
+        <div class="anillo">
+          <svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="54"/><circle id="anillo" cx="64" cy="64" r="54" transform="rotate(-90 64 64)"/></svg>
+          <div><b class="num" id="anilloPct"></b><span>de la espera</span></div>
+        </div>
+        <dl class="datos num" id="datos"></dl>
+      </div>
+    </div>
+
+    <hr>
+    <h2>Fechas señaladas</h2>
+    <div class="fechas num" id="fechas"></div>
+
+    <hr>
+    <div class="cab base"><h2>Recuerdos</h2><button type="button" class="boton texto peq" id="pasar"></button></div>
+    <div class="galeria">
+      <div class="lamina"><div id="lamina"></div></div>
+      <div class="puntos" id="puntos"></div>
+      <span class="nota" id="galeriaNota"></span>
+    </div>
+
+    <div id="bloqueProximos">
+      <hr>
+      <h2>Lo que viene</h2>
+      <div class="proximos" id="proximos"></div>
+    </div>
+  </section>
+
+  <!-- 2 · calendario -->
+  <section id="vCalendario" hidden>
+    <div class="cab">
+      <h1 class="num" id="mesNombre" aria-live="polite"></h1>
+      <div class="fila">
+        <button type="button" class="boton icono" id="mesAntes" aria-label="Mes anterior">‹</button>
+        <button type="button" class="boton peq" id="mesHoy">Hoy</button>
+        <button type="button" class="boton icono" id="mesDespues" aria-label="Mes siguiente">›</button>
+      </div>
+    </div>
+    <div class="semana" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+    <div class="mes" id="mes"></div>
+    <div class="leyenda">
+      <span><i style="background:var(--acento-100);border:1px solid var(--acento)"></i>Encuentro por venir</span>
+      <span><i style="background:var(--gris-200);border:1px solid var(--gris-400)"></i>Encuentro vivido</span>
+      <span><i style="box-shadow:inset 0 0 0 2px var(--acento)"></i>Hoy</span>
+    </div>
+    <p class="pie">Pulsa cualquier día para anotar o editar un encuentro.</p>
+  </section>
+
+  <!-- 3 · historia -->
+  <section id="vHistoria" hidden>
+    <h1 style="margin-bottom:var(--e2)">Historia de los encuentros</h1>
+    <p class="parrafo" id="historiaTexto" style="margin-bottom:var(--e6);text-align:justify"></p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Fechas</th><th>Ciudad</th><th>Quién viaja</th><th class="dcha">Noches</th><th class="dcha">Espera previa</th><th></th></tr></thead>
+        <tbody id="historia"></tbody>
+      </table>
+    </div>
+    <p class="pie" style="margin-top:var(--e4)">Las noches cuentan de la llegada a la despedida. Los datos se guardan en este navegador.</p>
+
+    <hr style="margin-top:var(--e6)">
+    <h2 style="margin-bottom:var(--e2)">Guardar y llevarte los datos</h2>
+    <p class="parrafo" style="font-size:13.5px;margin-bottom:var(--e4)">Este botón descarga una copia completa con todos los encuentros escritos dentro: al abrirla en otro móvil el historial aparece tal y como lo tienes ahora. La copia en JSON puedes volver a importarla aquí. Las fotos no viajan en ninguna de las dos.</p>
+    <div class="fila">
+      <button type="button" class="boton pral" id="bajarApp">Descargar app con mis datos</button>
+      <button type="button" class="boton" id="bajarJson">Copia en JSON</button>
+      <button type="button" class="boton texto" id="importar">Importar JSON</button>
+      <input id="archivo" type="file" accept="application/json,.json" hidden>
+    </div>
+  </section>
+</main>
+
+<dialog id="dialogo" aria-labelledby="dTitulo">
+  <form class="ficha" id="ficha" novalidate autocomplete="off">
+    <h2 id="dTitulo" tabindex="-1" autofocus></h2>
+    <div class="dos">
+      <div class="campo"><label for="fLlegada">Llegada</label><input class="entrada" id="fLlegada" type="date"></div>
+      <div class="campo"><label for="fSalida">Despedida</label><input class="entrada" id="fSalida" type="date"></div>
+    </div>
+    <div class="campo"><label for="fCiudad">Ciudad del encuentro</label><input class="entrada" id="fCiudad" type="text" placeholder="Madrid"></div>
+    <fieldset class="campo"><legend>Quién viaja</legend><div class="seg" id="fViaja"></div></fieldset>
+    <fieldset class="campo"><legend>Recuerdos</legend><div class="fotos" id="fFotos"></div><span class="nota">Arrastra fotos de ese encuentro (PNG, JPG o WEBP).</span></fieldset>
+    <div class="campo"><label for="fNota">Nota</label><textarea class="entrada" id="fNota" placeholder="Qué queremos hacer esta vez…"></textarea></div>
+    <p class="error" id="fError" role="alert" hidden></p>
+    <div class="acciones">
+      <button type="button" class="boton texto peq" id="fBorrar">Borrar</button>
+      <span class="fila"><button type="button" class="boton" id="fCancelar">Cancelar</button><button type="submit" class="boton pral">Guardar</button></span>
+    </div>
+  </form>
+</dialog>
+<div class="aviso num" id="aviso" role="status" hidden></div>
+
+<script>
+/* ---------- La pareja (edítalo aquí) ---------- */
+const PAREJA = {A: "Pablo", B: "Cristina"};
+const FECHAS = [["Aniversario", "17-10"], ["Cumpleaños de " + PAREJA.A, "05-11"], ["Cumpleaños de " + PAREJA.B, "02-09"]]
+  .map(([nombre, v]) => { const [d, m] = v.split("-").map(Number); return {nombre, d, m: m - 1}; });
+const SEGUNDOS_PASE = 6, MARCOS = 6;
+const INICIALES = [
+  {id: "e-sev-ene", start: "2026-01-16", end: "2026-01-17", city: "Sevilla", traveler: "A", note: ""},
+  {id: "e-sev-oct", start: "2026-10-01", end: "2026-10-03", city: "Sevilla", traveler: "A", note: ""}
+];
+
+const $ = id => document.getElementById(id);
+const leer = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+function el(tag, cls, txt) { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; }
+function boton(cls, txt, fn) { const b = el("button", cls, txt); b.type = "button"; b.addEventListener("click", fn); return b; }
+let tAviso;
+function avisar(txt) { $("aviso").textContent = txt; $("aviso").hidden = false; clearTimeout(tAviso); tAviso = setTimeout(() => { $("aviso").hidden = true; }, 3200); }
+
+/* ---------- Fechas ---------- */
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const hoy = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const clave = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const fecha = s => { const [a, m, d] = s.split("-").map(Number); return new Date(a, m - 1, d); };
+const dias = (a, b) => Math.round((b - a) / 86400000);
+const mas = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const cuantos = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
+const enDias = n => "en " + cuantos(n, "día", "días");
+const noches = e => dias(fecha(e.start), fecha(e.end));
+const txtNoches = e => cuantos(noches(e), "noche", "noches");
+function rango(e) {
+  const a = fecha(e.start), b = fecha(e.end), fin = b.getDate() + " " + MESES[b.getMonth()] + " " + b.getFullYear();
+  if (e.start === e.end) return fin;
+  return a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear() ? a.getDate() + "–" + fin : a.getDate() + " " + MESES[a.getMonth()] + " – " + fin;
+}
+const viaja = t => PAREJA[t] ? PAREJA[t] + " viaja" : "Los dos viajan";
+
+/* ---------- Encuentros ---------- */
+const ALMACEN = "edc_encuentros_v2";
+const esFecha = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && clave(fecha(s)) === s;
+const vale = e => e && typeof e.id === "string" && typeof e.city === "string" && esFecha(e.start) && esFecha(e.end) && e.end >= e.start;
+const ordenar = l => l.slice().sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0);
+const guardados = leer(ALMACEN, null);
+let encuentros = ordenar((Array.isArray(guardados) ? guardados : window.SEMILLA || INICIALES).filter(vale));
+function cambiar(lista) {
+  encuentros = ordenar(lista); pintar();
+  return guardar(ALMACEN, encuentros);
+}
+const NO_CABE = "Se ve ahora, pero el navegador no deja guardarlo y se perderá al recargar.";
+
+/* ---------- Fotos: IndexedDB, porque en localStorage no caben tantas ---------- */
+let bd;
+function fotosBD(modo, fn) {
+  bd = bd || new Promise((si, no) => {
+    const r = indexedDB.open("entre-mares", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("fotos");
+    r.onsuccess = () => si(r.result); r.onerror = () => no(r.error);
+  });
+  return bd.then(b => new Promise((si, no) => {
+    const t = b.transaction("fotos", modo), r = fn(t.objectStore("fotos"));
+    t.oncomplete = () => si(r.result); t.onerror = t.onabort = () => no(t.error);
+  }));
+}
+const leerFoto = id => fotosBD("readonly", s => s.get(id)).catch(() => null);
+const ponerFoto = (id, url) => fotosBD("readwrite", s => s.put(url, id)).then(() => true, () => false);
+const quitarFoto = id => fotosBD("readwrite", s => s.delete(id)).catch(() => {});
+const idsFotos = id => [0, 1, 2].map(i => "foto-" + id + "-" + i);
+
+async function reducir(archivo) {
+  const url = URL.createObjectURL(archivo);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", .82);
+  } finally { URL.revokeObjectURL(url); }
+}
+const ICONO_FOTO = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`;
+function marco(id, nombre, cls = "") {
+  const caja = el("div", "foto " + cls), file = el("input");
+  file.type = "file"; file.accept = "image/png,image/jpeg,image/webp"; file.hidden = true;
+  const elegir = () => file.click();
+  function poner(url) {
+    caja.replaceChildren(file);
+    if (url) {
+      const img = el("img"), mando = el("div", "mando"); img.src = url; img.alt = nombre;
+      mando.append(boton("", "Reemplazar", elegir), boton("", "Quitar", () => { quitarFoto(id); poner(null); }));
+      caja.append(img, mando);
+    } else {
+      const v = boton("vacia", null, elegir); v.innerHTML = ICONO_FOTO + "<b>Arrastra una foto</b>";
+      caja.append(v);
+    }
+  }
+  async function recibir(f) {
+    if (!f) return;
+    let url; try { url = await reducir(f); } catch (e) { avisar("Ese archivo no es una imagen que pueda abrir"); return; }
+    poner(url);
+    if (!await ponerFoto(id, url)) avisar(NO_CABE);
+  }
+  file.addEventListener("change", () => { recibir(file.files[0]); file.value = ""; });
+  caja.addEventListener("dragover", e => { e.preventDefault(); caja.classList.add("encima"); });
+  caja.addEventListener("dragleave", () => caja.classList.remove("encima"));
+  caja.addEventListener("drop", e => { e.preventDefault(); caja.classList.remove("encima"); recibir(e.dataTransfer.files[0]); });
+  poner(null); leerFoto(id).then(u => { if (u && !caja.querySelector("img")) poner(u); });
+  return caja;
+}
+
+/* ---------- 1 · inicio ---------- */
+const vividos = () => { const h = clave(hoy()); return encuentros.filter(e => e.end < h); };
+function esperaMedia(p) {
+  if (p.length < 2) return "—";
+  let s = 0; for (let i = 1; i < p.length; i++) s += dias(fecha(p[i - 1].end), fecha(p[i].start));
+  return cuantos(Math.round(s / (p.length - 1)), "día", "días");
+}
+const diasJuntos = p => p.reduce((a, e) => a + noches(e) + 1, 0);
+function portada() {
+  const h = hoy(), k = clave(h), pasados = vividos(), vienen = encuentros.filter(e => e.start > k);
+  const ahora = encuentros.find(e => e.start <= k && e.end >= k), prox = vienen[0];
+  let v = {sobre: "Sin encuentros anotados", num: "—", unidad: "", titulo: "Anota el primer encuentro", sub: "Marca las fechas en las que estaréis en la misma ciudad y la cuenta empieza sola.", izq: "Espera", dcha: "—", pct: 0};
+  if (ahora) {
+    const fin = fecha(ahora.end), n = dias(h, fin), pct = Math.min(1, dias(fecha(ahora.start), h) / (noches(ahora) || 1));
+    v = {sobre: "Estáis juntos, en " + ahora.city, num: n, unidad: n === 1 ? "día por delante" : "días por delante", titulo: "Hasta el " + fin.getDate() + " de " + MESES[fin.getMonth()],
+      sub: ahora.note || viaja(ahora.traveler) + ". " + rango(ahora) + ".", izq: "Del encuentro transcurrido", dcha: Math.round(pct * 100) + "%", pct};
+  } else if (prox) {
+    const ini = fecha(prox.start), n = dias(h, ini), ult = pasados.length ? fecha(pasados[pasados.length - 1].end) : null;
+    const total = Math.max(1, ult ? dias(ult, ini) : n), hechos = ult ? dias(ult, h) : 0;
+    v = {sobre: "Próximo encuentro · " + prox.city, num: n, unidad: n === 1 ? "día" : "días", titulo: rango(prox),
+      sub: prox.note || viaja(prox.traveler) + " a " + prox.city + ". " + txtNoches(prox) + " juntos.", izq: "Espera recorrida", dcha: hechos + " de " + cuantos(total, "día", "días"), pct: Math.min(1, hechos / total)};
+  }
+  const pct = Math.round(v.pct * 100) + "%";
+  $("hSobre").textContent = v.sobre; $("hNum").textContent = v.num; $("hUnidad").textContent = v.unidad; $("hTitulo").textContent = v.titulo; $("hSub").textContent = v.sub;
+  $("aIzq").textContent = v.izq; $("aDcha").textContent = v.dcha; $("aBarra").style.width = pct;
+  $("anilloPct").textContent = pct; $("anillo").style.strokeDashoffset = (339.29 * (1 - v.pct)).toFixed(1);
+
+  $("datos").replaceChildren(...[
+    ["Encuentros", pasados.length + (ahora ? 1 : 0)], ["Días juntos", diasJuntos(pasados)],
+    ["Espera media", esperaMedia(pasados)], ["Ciudades", new Set(encuentros.map(e => e.city)).size]
+  ].map(([t, d]) => { const f = el("div"); f.append(el("dt", "", t), el("dd", "", d)); return f; }));
+
+  $("fechas").replaceChildren(...FECHAS.map(f => {
+    let d = new Date(h.getFullYear(), f.m, f.d); if (d < h) d = new Date(h.getFullYear() + 1, f.m, f.d);
+    const n = dias(h, d), x = el("div");
+    x.append(el("span", "", f.nombre), el("b", "", f.d + " de " + MESES[f.m]), el("i", "", n === 0 ? "hoy" : n === 1 ? "mañana" : enDias(n)));
+    return x;
+  }));
+
+  $("bloqueProximos").hidden = !vienen.length;
+  $("proximos").replaceChildren(...vienen.slice(0, 3).map(e => {
+    const b = boton("tarjeta", null, () => abrir(e)), quien = el("span", "quien");
+    quien.append(el("span", "", viaja(e.traveler)), el("span", "", "·"), el("span", "", txtNoches(e)));
+    b.append(el("span", "sobre num", enDias(dias(h, fecha(e.start)))), el("b", "", e.city), el("span", "cuando num", rango(e)), quien);
+    return b;
+  }));
+}
+
+let recuerdo = 0, pase = null;
+function verRecuerdo(i) {
+  recuerdo = i;
+  [...$("lamina").children].forEach((x, j) => { x.classList.toggle("ve", j === i); x.inert = j !== i; });
+  [...$("puntos").children].forEach((x, j) => x.setAttribute("aria-pressed", j === i));
+}
+function rotularPase() {
+  $("pasar").textContent = pase ? "Pausar el pase" : "Permitir pase aleatorio";
+  $("galeriaNota").textContent = pase ? "Cambiando de recuerdo cada " + SEGUNDOS_PASE + " s." : "Arrastra tus fotos a los seis marcos y autoriza el pase.";
+}
+$("pasar").addEventListener("click", () => {
+  if (pase) { clearInterval(pase); pase = null; }
+  else pase = setInterval(() => verRecuerdo((recuerdo + 1 + Math.floor(Math.random() * (MARCOS - 1))) % MARCOS), SEGUNDOS_PASE * 1000);
+  rotularPase();
+});
+for (let i = 0; i < MARCOS; i++) {
+  const p = el("div", "pase"), punto = boton("", null, () => verRecuerdo(i));
+  p.append(marco("recuerdo-" + i, "Recuerdo " + (i + 1))); punto.setAttribute("aria-label", "Recuerdo " + (i + 1));
+  $("lamina").append(p); $("puntos").append(punto);
+}
+
+/* ---------- 2 · calendario ---------- */
+let mes = new Date(hoy().getFullYear(), hoy().getMonth(), 1);
+function calendario() {
+  const nombre = MESES[mes.getMonth()], k0 = clave(hoy()), inicio = mas(mes, -((mes.getDay() + 6) % 7));
+  $("mesNombre").textContent = nombre[0].toUpperCase() + nombre.slice(1) + " " + mes.getFullYear();
+  $("mes").replaceChildren(...Array.from({length: 42}, (_, i) => {
+    const d = mas(inicio, i), k = clave(d), e = encuentros.find(x => k >= x.start && k <= x.end), f = FECHAS.find(x => x.d === d.getDate() && x.m === d.getMonth());
+    const b = boton("dia", null, () => abrir(e, k));
+    if (d.getMonth() !== mes.getMonth()) b.classList.add("fuera");
+    if (k === k0) { b.classList.add("hoy"); b.setAttribute("aria-current", "date"); }
+    if (e) b.classList.add(e.end >= k0 ? "viene" : "vivido");
+    if (e && (k === e.start || k === e.end)) b.classList.add("borde");
+    b.title = (f ? f.nombre + " · " : "") + (e ? e.city + " · " + rango(e) : "Anotar un encuentro");
+    b.setAttribute("aria-label", d.getDate() + " de " + MESES[d.getMonth()] + ". " + b.title);
+    b.append(el("b", "num", d.getDate()), el("span", "", e && k === e.start ? e.city : f ? f.nombre : ""));
+    return b;
+  }));
+}
+const moverMes = n => { mes = new Date(mes.getFullYear(), mes.getMonth() + n, 1); calendario(); };
+$("mesAntes").addEventListener("click", () => moverMes(-1));
+$("mesDespues").addEventListener("click", () => moverMes(1));
+$("mesHoy").addEventListener("click", () => { mes = new Date(hoy().getFullYear(), hoy().getMonth(), 1); calendario(); });
+
+/* ---------- 3 · historia ---------- */
+function historia() {
+  const p = vividos(), n = diasJuntos(p);
+  $("historiaTexto").textContent = !p.length ? "Todavía no hay encuentros vividos. Los que anotes en el pasado aparecerán aquí."
+    : "Habéis coincidido " + (p.length === 1 ? "una vez" : p.length + " veces") + " y sumáis " + cuantos(n, "día", "días") + " en la misma ciudad."
+      + (p.length > 1 ? " La espera media entre encuentros es de " + esperaMedia(p) + "." : "");
+  $("historia").replaceChildren(...p.map((e, i) => {
+    const tr = el("tr"), ed = el("td", "dcha"), b = boton("boton texto", "Editar", () => abrir(e));
+    b.setAttribute("aria-label", "Editar " + e.city + ", " + rango(e)); ed.append(b);
+    tr.append(el("td", "num", rango(e)), el("td", "", e.city), el("td", "flojo", viaja(e.traveler)), el("td", "dcha num", noches(e)),
+      el("td", "dcha num flojo", i ? cuantos(dias(fecha(p[i - 1].end), fecha(e.start)), "día", "días") : "—"), ed);
+    return tr;
+  }).reverse());
+}
+
+function descargar(nombre, texto, tipo) {
+  const a = el("a"), url = URL.createObjectURL(new Blob([texto], {type: tipo}));
+  a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+const bajarJson = () => descargar("entre-mares-encuentros.json", JSON.stringify(encuentros, null, 2), "application/json");
+$("bajarJson").addEventListener("click", () => { bajarJson(); avisar("Copia de seguridad descargada"); });
+$("bajarApp").addEventListener("click", async () => {
+  const b = $("bajarApp"), txt = b.textContent, S = "script"; b.disabled = true; b.textContent = "Preparando…";
+  try {
+    const r = await fetch(location.href, {cache: "no-store"}); if (!r.ok) throw new Error(r.status);
+    const html = (await r.text()).replace(new RegExp(`<${S} id="semilla">[\\s\\S]*?</${S}>\\n?`), "");
+    const semilla = `<${S} id="semilla">window.SEMILLA=${JSON.stringify(encuentros).replace(/</g, "\\u003c")};</${S}>\n</head>`;
+    descargar("Entre Mares (con mis datos).html", html.replace("</head>", () => semilla), "text/html");
+    avisar("Archivo descargado con tus encuentros dentro");
+  } catch (e) { bajarJson(); avisar("No he podido preparar la app; te he descargado la copia en JSON"); }
+  b.disabled = false; b.textContent = txt;
+});
+$("importar").addEventListener("click", () => $("archivo").click());
+$("archivo").addEventListener("change", async () => {
+  const f = $("archivo").files[0]; if (!f) return;
+  try {
+    const l = JSON.parse(await f.text()); if (!Array.isArray(l) || !l.every(vale)) throw new Error("formato");
+    avisar(cambiar(l) ? "Encuentros importados" : NO_CABE);
+  } catch (e) { avisar("Ese archivo no tiene el formato esperado"); }
+  $("archivo").value = "";
+});
+
+/* ---------- Ficha del encuentro ---------- */
+let ficha = null;
+[["A", viaja("A")], ["B", viaja("B")], ["C", "Punto medio"]].forEach(([t, txt]) => { const b = boton("", txt, () => elegirViajero(t)); b.dataset.t = t; $("fViaja").append(b); });
+function elegirViajero(t) { ficha.traveler = t; [...$("fViaja").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.t === t)); }
+function fallo(txt) { $("fError").textContent = txt; $("fError").hidden = !txt; }
+function abrir(e, k = clave(hoy())) {
+  ficha = e ? {...e, nuevo: false} : {id: "e" + Date.now(), start: k, end: clave(mas(fecha(k), 5)), city: "", traveler: "A", note: "", nuevo: true};
+  $("dTitulo").textContent = e ? "Editar encuentro" : "Nuevo encuentro";
+  $("fLlegada").value = ficha.start; $("fSalida").value = ficha.end; $("fCiudad").value = ficha.city; $("fNota").value = ficha.note || "";
+  $("fBorrar").style.visibility = e ? "" : "hidden";
+  $("fFotos").replaceChildren(...idsFotos(ficha.id).map((id, i) => marco(id, "Foto " + (i + 1) + " del encuentro", "redonda")));
+  elegirViajero(ficha.traveler); fallo(""); $("dialogo").showModal(); $("ficha").scrollTop = 0;
+}
+$("ficha").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const {nuevo, ...e} = ficha; Object.assign(e, {start: $("fLlegada").value, end: $("fSalida").value, city: $("fCiudad").value.trim(), note: $("fNota").value});
+  if (!e.start || !e.end) return fallo("Faltan las fechas de llegada y despedida.");
+  if (e.end < e.start) return fallo("La despedida no puede ser antes de la llegada.");
+  if (!e.city) return fallo("Falta la ciudad del encuentro.");
+  const bien = cambiar(nuevo ? encuentros.concat(e) : encuentros.map(x => x.id === e.id ? e : x));
+  ficha.nuevo = false; $("dialogo").close();
+  avisar(!bien ? NO_CABE : nuevo ? "Encuentro anotado" : "Encuentro actualizado");
+});
+$("fBorrar").addEventListener("click", () => {
+  const id = ficha.id, bien = cambiar(encuentros.filter(x => x.id !== id)); idsFotos(id).forEach(quitarFoto);
+  $("dialogo").close(); avisar(bien ? "Encuentro borrado" : NO_CABE);
+});
+$("fCancelar").addEventListener("click", () => $("dialogo").close());
+$("dialogo").addEventListener("mousedown", e => { if (e.target === $("dialogo")) $("dialogo").close(); });
+$("dialogo").addEventListener("close", () => { if (ficha.nuevo) idsFotos(ficha.id).forEach(quitarFoto); });   // cancelado: sus fotos no se quedan
+
+/* ---------- Secciones ---------- */
+function ir(v) {
+  for (const x of ["inicio", "calendario", "historia"]) {
+    $("v" + x[0].toUpperCase() + x.slice(1)).hidden = x !== v;
+    const b = $("pestanas").querySelector(`[data-ir=${x}]`); x === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+  }
+  scrollTo(0, 0);
+}
+function pintar() { portada(); calendario(); historia(); }
+document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => ir(b.dataset.ir)));
+document.querySelectorAll("[data-nuevo]").forEach(b => b.addEventListener("click", () => abrir()));
+let diaPintado = clave(hoy());
+document.addEventListener("visibilitychange", () => { if (!document.hidden && clave(hoy()) !== diaPintado) { diaPintado = clave(hoy()); pintar(); } });
+pintar(); verRecuerdo(0); rotularPase(); ir("inicio");
+</script>
+</body>
+</html>
